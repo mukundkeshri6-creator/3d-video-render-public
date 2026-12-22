@@ -538,7 +538,8 @@ export function run(cfg) {
   }
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const heads = (scene) => { const a = []; scene.traverse((o) => { if (o.headMesh && o.R && shown(o.headMesh)) a.push(o); }); return a; };
-  const texts = (scene) => scene.userData._texts || (scene.userData._texts = (() => { const a = []; scene.traverse((o) => { if (o.userData.text) a.push(o); }); return a; })());
+  // Object3D.clone() JSON-copies userData, so a cloned prop's text record loses its mesh: point it back at its own mesh
+  const texts = (scene) => scene.userData._texts || (scene.userData._texts = (() => { const a = []; scene.traverse((o) => { const x = o.userData.text; if (x) { if (!(x.face && x.face.isObject3D)) x.face = o; a.push(o); } }); return a; })());
   function frameChecks(s, L, t, rows) {
     const cam = s.stage.camera, scene = s.stage.scene, f = cam.projectionMatrix.elements[5] * H / 2; curCam = cam;
     // 1. one surface right in front of the lens covering the frame (a panel, a wall, the inside of a car body)
@@ -605,7 +606,7 @@ export function run(cfg) {
   // ---- per-shot checks used by window.check, sampled every 0.1 s whatever the probe step:
   // camera motion, the hero's face size for the shot type, the dissolve length.
   const TYPE_W = { talker: [0.35, 0.65], device: [0.5, 0.8], twoshot: [0.15, 0.35], interior: [0.2, 0.4], house: [0.08, 0.15],
-    wide: [0.06, 0.12], tracking: null, pov: null };
+    wide: [0.06, 0.12], tracking: null, pov: null, insert: null, ots: [0.1, 0.45], scale: [0.012, 0.1] };
   const MOVE_FAIL = 2.5, MOVE_WARN = 3, MOVE_WIN = 1.0, SHOT_DT = 0.1;
   const heroOf = (s) => { const e = Object.entries(s.marks || {}); return e.find(([, m]) => m.hero) || e.find(([, m]) => m.R && m.caption !== false) || null; };
   const activeAt = (m, t) => !m.when || (t >= m.when[0] && t <= m.when[1]);
@@ -655,6 +656,29 @@ export function run(cfg) {
     const A = at(t), B = at(t + dt), p = apparent(A, B, true);
     return { pctPerS: 100 * p.mean / dt, zoomPct: 100 * p.zoom / dt, rollDegPerS: p.roll / dt / DEG, shiftPct: 100 * p.shift / dt, depth: p.D };
   };
+  // what fills the frame at time t: a 9x16 ray grid (world layer only). Separate things = instances, small prop groups or
+  // single meshes; bands = % of rays hitting in front of (< 0.6x), around (0.6-1.6x) and behind (> 1.6x) the subject.
+  function richness(s, t, hero) {
+    s.update(t, t - s.start); const cam = s.stage.camera, scene = s.stage.scene; cam.updateMatrixWorld(true); scene.updateMatrixWorld(true); curCam = cam;
+    const sizeOf = new Map(), D = subjectDepth(s, cam, t, hero), NX = 9, NY = 16, N = NX * NY, dir = new THREE.Vector3(), cnt = new Map(), names = new Map(), bands = [0, 0, 0];
+    const keyOf = (h) => {
+      const o = h.object; if (o.isInstancedMesh) return o.uuid + ':' + h.instanceId;
+      if (o.userData.inkGroup != null) return 'ink:' + o.userData.inkGroup;
+      const pa = o.parent; if (!pa || pa === scene) return o.uuid;
+      if (!sizeOf.has(pa)) sizeOf.set(pa, new THREE.Box3().setFromObject(pa).getSize(new THREE.Vector3()).length());
+      return sizeOf.get(pa) < 3.5 ? pa.uuid : o.uuid;   // a prop-sized group (a desk, a rack) is one thing; a set's walls are not
+    };
+    let sky = 0;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      dir.set(((i + 0.5) / NX) * 2 - 1, 1 - ((j + 0.5) / NY) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
+      const h = firstHit(scene, cam.position, dir, 900); if (!h) { sky++; continue; }
+      const k = keyOf(h); cnt.set(k, (cnt.get(k) || 0) + 1); if (!names.has(k)) names.set(k, label(h.object));
+      bands[h.distance < 0.6 * D ? 0 : h.distance < 1.6 * D ? 1 : 2]++;
+    }
+    let bigK = null, bigN = 0; for (const [k, n] of cnt) if (n > bigN) { bigN = n; bigK = k; }
+    return { objs: cnt.size, sky: sky / N, big: bigN / N, bigName: bigK ? names.get(bigK) : '-', empty: (sky + bigN) / N, bands: bands.map((b) => Math.round(100 * b / N)) };
+  }
+  window.__richness = (i, t) => richness(shots[i], t ?? (shots[i].start + shots[i].end) / 2, heroOf(shots[i]));
   function shotChecks(s, a, b, rows) {
     const t0 = Math.max(a, s.start), t1 = Math.min(b, s.end), cam = s.stage.camera, tag = `shot ${s.start.toFixed(2)}-${s.end.toFixed(2)}`;
     // dissolve length (bursts and wipes are not dissolves)
@@ -693,6 +717,19 @@ export function run(cfg) {
       info += `; hero "${hero[0]}" head ${pct(med)}% wide, wants ${range.map(pct).join('-')}%`;
       if (widths.length >= 3 && nOut / widths.length > 0.5) rows.push({ t: s.start, mark: hero[0], level: 'fail', rule: 'face-size',
         msg: `${tag}: hero head ${pct(med)}% of the frame width (median), outside ${range.map(pct).join('-')}% (${hero[1].w ? 'its w' : 'type ' + s.type}) for ${Math.round(100 * nOut / widths.length)}% of the shot` });
+    }
+    // frame richness: the environment behind and around the action (characters are not counted, they are on their own
+    // layer). A frame that is mostly sky plus one surface, or shows fewer than 6 separate things, reads as an empty set.
+    if (!s.flat && !['device', 'pov', 'insert'].includes(s.type) && t1 - t0 > 0.3) {
+      const rich = richness(s, (t0 + t1) / 2, hero), pct = (x) => (100 * x).toFixed(0);
+      info += `; frame ${rich.objs} things, ${pct(rich.sky)}% sky, biggest surface ${pct(rich.big)}% (${rich.bigName}), depth bands ${rich.bands.join('/')}`;
+      let lvl = rich.empty > 0.85 || rich.objs < 3 ? 'fail' : (rich.empty > 0.7 && rich.objs < 12) || rich.objs < 6 ? 'warn' : null;
+      if (lvl === 'fail' && s.type === 'scale' && rich.objs >= 3) lvl = 'warn';   // a scale shot is sky + the big thing by design
+      if (lvl) rows.push({ t: (t0 + t1) / 2, mark: 'frame', level: lvl, rule: lvl === 'fail' ? 'empty-frame' : undefined,
+        msg: `${tag}: an empty-looking frame: ${rich.objs} separate things, sky ${pct(rich.sky)}% + ${rich.bigName} ${pct(rich.big)}% of the picture. Dress it (env.js dressRoom / dressArea / dressWall, a foreground(), background extras) or, if that one surface is itself the detail (a patterned track, a big screen), give the shot flat: 'reason'` });
+      const needDepth = ['wide', 'interior', 'twoshot', 'tracking', 'scale', 'ots', 'house'].includes(s.type);
+      if (needDepth && rich.bands.filter((b) => b >= 3).length < 2) rows.push({ t: (t0 + t1) / 2, mark: 'frame', level: 'warn',
+        msg: `${tag}: flat depth (foreground/middle/background ray share ${rich.bands.join('/')}%): add a foreground object (env.js foreground) or something behind the subject` });
     }
     if (ms.length || widths.length) rows.push({ t: s.start, mark: 'shot', level: 'info', msg: info });
   }

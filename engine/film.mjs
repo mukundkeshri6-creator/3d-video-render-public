@@ -51,8 +51,8 @@ async function open(root, pageFile = 'index.html') {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('console', (m) => { const t = m.text(); if (!/GL Driver Message|WebGL|GPU stall/.test(t)) console.log('console:', t.slice(0, 300)); });
   page.on('pageerror', (e) => console.log('PAGEERROR:', String(e).slice(0, 600)));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/${pageFile}`);
-  await page.waitForFunction('window.ready === true', null, { timeout: 180000 });
+  await page.goto(`http://127.0.0.1:${srv.address().port}/${pageFile}`, { timeout: 600000 });   // heavy pages (many sets) load past the 30 s default
+  await page.waitForFunction('window.ready === true', null, { timeout: 600000 });
   const gl = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const x = g && g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; });
   return { srv, browser, page, gl };
 }
@@ -105,7 +105,12 @@ try {
     }
     ff.stdin.end();
     const rc = await new Promise((r) => ff.on('close', r));
-    if (rc === 0) { fs.renameSync(tmp, out); console.log(`render: ${n} frames -> ${out}  (${((Date.now() - t0all) / 1000).toFixed(0)} s, ${gl})`); }
+    if (rc === 0) {
+      // Windows: antivirus or the indexer can hold the new file for a while (EBUSY). Retry, then copy; never lose the render.
+      let moved = false;
+      for (let k = 0; k < 20 && !moved; k++) { try { fs.renameSync(tmp, out); moved = true; } catch { await new Promise((r) => setTimeout(r, 3000)); } }
+      if (!moved) { try { fs.copyFileSync(tmp, out); moved = true; } catch (e) { console.log(`render: could not move ${tmp} -> ${out} (${e.code}); the finished video is ${tmp}`); } }
+      console.log(`render: ${n} frames -> ${out}  (${((Date.now() - t0all) / 1000).toFixed(0)} s, ${gl})`); }
     else { console.log('ffmpeg failed', rc); process.exitCode = 1; }
   } else if (mode === 'check') {
     const verbose = rest.includes('--verbose'); if (verbose) rest.splice(rest.indexOf('--verbose'), 1);
@@ -116,13 +121,15 @@ try {
     let pace = null;
     if (pageFile === 'index.html' && fs.existsSync(wf)) {
       const ws = JSON.parse(fs.readFileSync(wf, 'utf8')), span = ws.length ? ws[ws.length - 1].e - ws[0].s : 0, wps = span > 0 ? ws.length / span : 0;
-      pace = { fail: !(wps >= 3.5 && wps <= 4.1), msg: `${ws.length} words over ${span.toFixed(1)} s of speech = ${wps.toFixed(2)} words/s` };
+      // the range can be set per video in shot_plan.json "pace": [lo, hi] (explainers read calmer: the user picked 2.8 on the Satoshi video)
+      let PR = [3.5, 4.1]; try { const sp = JSON.parse(fs.readFileSync(path.join(path.resolve(proj), 'shot_plan.json'), 'utf8')); if (Array.isArray(sp.pace)) PR = sp.pace; } catch {}
+      pace = { fail: !(wps >= PR[0] && wps <= PR[1]), range: PR, msg: `${ws.length} words over ${span.toFixed(1)} s of speech = ${wps.toFixed(2)} words/s` };
     }
     const bad = rows.filter((r) => r.level === 'fail' || r.level === 'warn' || (verbose && r.level === 'info'));
     for (const r of bad) console.log(`t=${r.t.toFixed(2).padStart(5)}  ${r.mark.padEnd(16)} ${r.level.toUpperCase().padEnd(4)} ${r.msg}`);
     const fails = rows.filter((r) => r.level === 'fail'), byRule = {};
     for (const r of fails) byRule[r.rule || 'other'] = (byRule[r.rule || 'other'] || 0) + 1;
-    if (pace) console.log(`voice: ${pace.msg}` + (pace.fail ? '  FAIL: keep it 3.5-4.1 (reference 3.8); re-read the voice tighter or looser and re-time' : '  ok'));
+    if (pace) console.log(`voice: ${pace.msg}` + (pace.fail ? `  FAIL: keep it ${pace.range[0]}-${pace.range[1]} (dash-cam reference 3.8; set shot_plan.json pace for another format); re-read the voice tighter or looser and re-time` : '  ok'));
     if (pace?.fail) { byRule['voice-pace'] = 1; fails.push({ rule: 'voice-pace' }); }
     console.log(`check: ${rows.length} probes, ${fails.length} fail, ${rows.filter((r) => r.level === 'warn').length} warn  (${((Date.now() - t0all) / 1000).toFixed(1)} s)`);
     console.log(fails.length ? 'FAIL rules: ' + Object.entries(byRule).map(([k, n]) => `${k} x${n}`).join(', ') : 'FAIL rules: none');

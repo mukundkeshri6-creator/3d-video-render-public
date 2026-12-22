@@ -1,0 +1,66 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      project: { description: Project folder, default: examples/amazon_ai_race }
+      parts: { description: Parallel servers (1-20), default: '20' }
+      start: { description: Start second, default: '0' }
+      length: { description: Seconds of video to render (0 = to the end), default: '5' }
+permissions: { contents: read }
+concurrency: { group: render, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: { PROJECT: '${{ inputs.project }}', PARTS: '${{ inputs.parts }}', START: '${{ inputs.start }}', LENGTH: '${{ inputs.length }}' }
+        run: |
+          node -e '
+          const w = JSON.parse(require("fs").readFileSync(process.env.PROJECT + "/audio/vo.words.json"));
+          const end = Math.floor(w[w.length - 1].e * 30), st = Math.round(+process.env.START * 30), len = Math.round(+process.env.LENGTH * 30), total = len ? Math.min(len, end - st) : end - st, n = Math.min(20, total, Math.max(1, +process.env.PARTS));
+          const m = Array.from({ length: n }, (_, i) => { const a = st + Math.round(i * total / n), b = st + Math.round((i + 1) * total / n);
+            return { id: String(i + 1).padStart(2, "0"), t0: a / 30, t1: b / 30 }; });
+          console.log("video seconds:", total / 30, m);
+          require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "matrix=" + JSON.stringify(m) + "\n");'
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: '${{ fromJSON(needs.plan.outputs.matrix) }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          (cd engine && npm ci --no-audit --no-fund) & a=$!
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null) & b=$!
+          wait $a; wait $b
+          cd kit && npm install --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium
+      - name: Render
+        env: { GL: swiftshader, PROJECT: '${{ inputs.project }}', ID: '${{ matrix.part.id }}', T0: '${{ matrix.part.t0 }}', T1: '${{ matrix.part.t1 }}' }
+        run: |
+          mkdir -p out; nproc
+          s=$(date +%s)
+          node engine/film.mjs render "$PROJECT" "out/part_$ID.mp4" "$T0" "$T1" | tee out/log.txt
+          echo "TIMING part=$ID t0=$T0 t1=$T1 wall=$(( $(date +%s) - s ))s cpus=$(nproc) :: $(grep '^render:' out/log.txt)" | tee "out/timing_$ID.txt"
+          test -s "out/part_$ID.mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'part-${{ matrix.part.id }}', path: out/*_*.*, retention-days: 3 }
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          cd out && for f in part_*.mp4; do echo "file '$f'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy silent.mp4
+          ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of default=nw=1 silent.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: joined, path: out/silent.mp4, retention-days: 3 }

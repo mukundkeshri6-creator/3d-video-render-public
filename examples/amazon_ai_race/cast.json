@@ -1,0 +1,141 @@
+{
+ "seed": 1763827068,
+ "palette": "custom",
+ "characters": {
+  "bezos": {
+   "role": "schemer",
+   "R": 0.2,
+   "shirt": 2830666,
+   "shirt2": 9418976,
+   "pants": 2763312,
+   "outfit": "vest",
+   "hair": "#111116",
+   "hair2": "#2a2a33",
+   "style": "bald",
+   "faceStyle": "afterhour",
+   "build": "average",
+   "acc": [],
+   "girth": 1.02,
+   "legs": 1.0,
+   "logo": {
+    "kind": "amazon",
+    "color": "#16243a",
+    "size": 0.055,
+    "aspect": 2,
+    "angle": 0,
+    "y": 0.26,
+    "lift": 1.04
+   },
+   "head": {
+    "hw": 0.95,
+    "egg": 0.0,
+    "nTop": 2.0,
+    "nBot": 2.25,
+    "asym": 0.02,
+    "rot": 0.0
+   }
+  },
+  "openai": {
+   "role": "buddy",
+   "R": 0.198,
+   "shirt": 9081750,
+   "pants": 3156554,
+   "outfit": "hoodie",
+   "hair": "#5a3a22",
+   "hair2": "#7a5232",
+   "style": "mess",
+   "faceStyle": "afterhour",
+   "build": "slim",
+   "acc": [],
+   "girth": 0.95,
+   "legs": 1.0,
+   "logo": {
+    "kind": "openai",
+    "size": 0.13,
+    "angle": 0,
+    "y": 0.12,
+    "lift": 1.08
+   },
+   "head": {
+    "hw": 0.92,
+    "egg": 0.0,
+    "nTop": 2.0,
+    "nBot": 2.2,
+    "asym": 0.02,
+    "rot": 0.0
+   }
+  },
+  "google": {
+   "role": "agent",
+   "R": 0.2,
+   "shirt": 3108822,
+   "shirt2": 16053492,
+   "pants": 3881792,
+   "outfit": "sweater",
+   "hair": "#1a1a1f",
+   "hair2": "#33333b",
+   "style": "buzz",
+   "faceStyle": "afterhour",
+   "build": "short",
+   "acc": [],
+   "girth": 1.0,
+   "legs": 1.0,
+   "logo": {
+    "kind": "google",
+    "size": 0.13,
+    "angle": 0,
+    "y": -0.02,
+    "lift": 1.12
+   },
+   "head": {
+    "hw": 0.92,
+    "egg": 0.0,
+    "nTop": 2.0,
+    "nBot": 2.2,
+    "asym": 0.02,
+    "rot": 0.0
+   }
+  },
+  "elon": {
+   "role": "quiet",
+   "R": 0.205,
+   "shirt": 1842208,
+   "pants": 2236968,
+   "outfit": "tee",
+   "hair": "#4a3020",
+   "hair2": "#6b4a30",
+   "style": "side",
+   "faceStyle": "afterhour",
+   "build": "tall",
+   "acc": [],
+   "girth": 1.05,
+   "legs": 1.0,
+   "logo": {
+    "kind": "x",
+    "size": 0.14,
+    "angle": 0,
+    "y": 0.12,
+    "lift": 1.05
+   },
+   "head": {
+    "hw": 0.92,
+    "egg": 0.0,
+    "nTop": 2.0,
+    "nBot": 2.2,
+    "asym": 0.02,
+    "rot": 0.0
+   }
+  }
+ },
+ "cars": {},
+ "signatures": [],
+ "request": {
+  "chars": [
+   "bezos",
+   "openai",
+   "google",
+   "elon"
+  ],
+  "cars": []
+ }
+}

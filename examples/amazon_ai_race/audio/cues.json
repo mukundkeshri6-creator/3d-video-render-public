@@ -1,0 +1,1353 @@
+{
+ "dur": 136.739,
+ "events": [
+  {
+   "t": 0,
+   "name": "whoosh",
+   "why": "swoop into the throne room"
+  },
+  {
+   "t": 4.03,
+   "name": "record_scratch",
+   "why": "losing the AI race"
+  },
+  {
+   "t": 4.23,
+   "name": "engine_pass",
+   "gain": -2,
+   "pan": 0.5,
+   "why": "openai kart passes"
+  },
+  {
+   "t": 4.78,
+   "name": "engine_pass",
+   "gain": -2,
+   "pan": 0.5,
+   "why": "google kart passes"
+  },
+  {
+   "t": 5.38,
+   "name": "engine_pass",
+   "gain": -2,
+   "pan": 0.5,
+   "why": "elon kart passes"
+  },
+  {
+   "t": 5.64,
+   "name": "engine_rev",
+   "why": "ChatGPT kart"
+  },
+  {
+   "t": 5.64,
+   "name": "whoosh"
+  },
+  {
+   "t": 8,
+   "name": "engine_rev",
+   "why": "Gemini kart"
+  },
+  {
+   "t": 8,
+   "name": "whoosh"
+  },
+  {
+   "t": 9.44,
+   "name": "engine_rev",
+   "why": "Grok kart"
+  },
+  {
+   "t": 9.44,
+   "name": "whoosh"
+  },
+  {
+   "t": 11.28,
+   "name": "whoosh_soft",
+   "why": "back to Bezos, alone"
+  },
+  {
+   "t": 13.639999999999999,
+   "name": "boing",
+   "why": "a shopping website?"
+  },
+  {
+   "t": 14.48,
+   "name": "ding",
+   "why": "the secret"
+  },
+  {
+   "t": 16,
+   "name": "whoosh",
+   "why": "punch-in"
+  },
+  {
+   "t": 18,
+   "name": "whoosh",
+   "why": "into the AWS hall"
+  },
+  {
+   "t": 18.15,
+   "name": "pop",
+   "why": "racks light up",
+   "gain": -3
+  },
+  {
+   "t": 18.55,
+   "name": "pop",
+   "why": "racks light up",
+   "gain": -2
+  },
+  {
+   "t": 18.95,
+   "name": "pop",
+   "why": "racks light up",
+   "gain": -1
+  },
+  {
+   "t": 19.35,
+   "name": "pop",
+   "why": "racks light up",
+   "gain": 0
+  },
+  {
+   "t": 19.92,
+   "name": "whoosh_soft",
+   "why": "millions"
+  },
+  {
+   "t": 21.04,
+   "name": "whoosh",
+   "why": "cut to Bezos"
+  },
+  {
+   "t": 23.12,
+   "name": "ding",
+   "why": "AWS"
+  },
+  {
+   "t": 24.08,
+   "name": "whoosh",
+   "why": "the AWS cloud"
+  },
+  {
+   "t": 24.770000000000003,
+   "name": "whoosh_soft",
+   "why": "rack falls",
+   "gain": -4
+  },
+  {
+   "t": 25.220000000000002,
+   "name": "thud",
+   "why": "rack lands",
+   "gain": -2
+  },
+  {
+   "t": 25.55,
+   "name": "whoosh_soft",
+   "why": "rack falls",
+   "gain": -4
+  },
+  {
+   "t": 26,
+   "name": "thud",
+   "why": "rack lands",
+   "gain": -1
+  },
+  {
+   "t": 26.07,
+   "name": "whoosh_soft",
+   "why": "rack falls",
+   "gain": -4
+  },
+  {
+   "t": 26.52,
+   "name": "thud",
+   "why": "rack lands",
+   "gain": 0
+  },
+  {
+   "t": 27.76,
+   "name": "ding",
+   "why": "NETFLIX"
+  },
+  {
+   "t": 29.04,
+   "name": "ding",
+   "why": "BANKS",
+   "gain": 1
+  },
+  {
+   "t": 30.24,
+   "name": "ding",
+   "why": "CIA",
+   "gain": 2
+  },
+  {
+   "t": 31.84,
+   "name": "whoosh",
+   "why": "on the cloud"
+  },
+  {
+   "t": 34.96,
+   "name": "whoosh",
+   "why": "to the NVIDIA shop"
+  },
+  {
+   "t": 35.68,
+   "name": "ding",
+   "why": "chips",
+   "gain": -4
+  },
+  {
+   "t": 36.48,
+   "name": "whoosh_soft",
+   "why": "Bezos walks past"
+  },
+  {
+   "t": 37.8,
+   "name": "record_scratch",
+   "why": "the queue turns",
+   "gain": -6
+  },
+  {
+   "t": 38.56,
+   "name": "whoosh",
+   "why": "back to the hall"
+  },
+  {
+   "t": 38.88,
+   "name": "keyboard",
+   "why": "designing"
+  },
+  {
+   "t": 40,
+   "name": "pop",
+   "why": "chip pops out"
+  },
+  {
+   "t": 40.05,
+   "name": "ding",
+   "why": "TRAINIUM"
+  },
+  {
+   "t": 42.8,
+   "name": "whoosh_soft",
+   "why": "thinking"
+  },
+  {
+   "t": 43.36,
+   "name": "pop",
+   "why": "question mark"
+  },
+  {
+   "t": 44.56,
+   "name": "whoosh",
+   "why": "to the office"
+  },
+  {
+   "t": 45.333,
+   "name": "thud",
+   "why": "cheque slams down"
+  },
+  {
+   "t": 46.4,
+   "name": "stamp",
+   "why": "Anthropic"
+  },
+  {
+   "t": 47.28,
+   "name": "whoosh_soft",
+   "why": "close on the cheque"
+  },
+  {
+   "t": 48,
+   "name": "ding",
+   "why": "Claude"
+  },
+  {
+   "t": 48.88,
+   "name": "whoosh",
+   "why": "to the cornfield"
+  },
+  {
+   "t": 49.36,
+   "name": "thud",
+   "why": "data centre bursts up"
+  },
+  {
+   "t": 49.76,
+   "name": "crunch",
+   "why": "earth breaks",
+   "gain": -6
+  },
+  {
+   "t": 50.8,
+   "name": "thud",
+   "why": "lands"
+  },
+  {
+   "t": 51.2,
+   "name": "engine_pass",
+   "why": "Trainium trucks"
+  },
+  {
+   "t": 52.6,
+   "name": "engine_pass",
+   "why": "more trucks",
+   "pan": -0.4
+  },
+  {
+   "t": 53.6,
+   "name": "horn_short",
+   "why": "truck horn"
+  },
+  {
+   "t": 54.756,
+   "name": "whoosh",
+   "why": "the Ergo launch"
+  },
+  {
+   "t": 56.306,
+   "name": "whoosh_soft",
+   "why": "gift rises"
+  },
+  {
+   "t": 56.656,
+   "name": "ding",
+   "why": "ERGO"
+  },
+  {
+   "t": 57.316,
+   "name": "pop",
+   "why": "lid pops"
+  },
+  {
+   "t": 58.986,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -6,
+   "pan": -0.3
+  },
+  {
+   "t": 59.205999999999996,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -6.5,
+   "pan": 0.3
+  },
+  {
+   "t": 59.425999999999995,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -7,
+   "pan": -0.3
+  },
+  {
+   "t": 59.645999999999994,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -7.5,
+   "pan": 0.3
+  },
+  {
+   "t": 59.866,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -8,
+   "pan": -0.3
+  },
+  {
+   "t": 60.086,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -8.5,
+   "pan": 0.3
+  },
+  {
+   "t": 60.306,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -9,
+   "pan": -0.3
+  },
+  {
+   "t": 60.525999999999996,
+   "name": "whoosh_soft",
+   "why": "box thrown",
+   "gain": -9.5,
+   "pan": 0.3
+  },
+  {
+   "t": 59.836,
+   "name": "ding",
+   "why": "free"
+  },
+  {
+   "t": 61.106,
+   "name": "whoosh",
+   "why": "chip falls"
+  },
+  {
+   "t": 61.455999999999996,
+   "name": "thud",
+   "why": "TRAINIUM lands"
+  },
+  {
+   "t": 61.506,
+   "name": "crunch",
+   "why": "impact",
+   "gain": -6
+  },
+  {
+   "t": 70.336,
+   "name": "ding",
+   "why": "your chips"
+  },
+  {
+   "t": 62.836,
+   "name": "whoosh",
+   "why": "sprint down the aisle"
+  },
+  {
+   "t": 63.476,
+   "name": "thud",
+   "why": "SMACK into the wall",
+   "gain": 3
+  },
+  {
+   "t": 63.496,
+   "name": "crunch",
+   "why": "bricks",
+   "gain": -2
+  },
+  {
+   "t": 63.876,
+   "name": "boing",
+   "why": "falls over"
+  },
+  {
+   "t": 63.636,
+   "name": "record_scratch",
+   "why": "power dies",
+   "gain": -4
+  },
+  {
+   "t": 64.116,
+   "name": "whoosh_soft",
+   "why": "cranking"
+  },
+  {
+   "t": 64.316,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 64.736,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 65.156,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 65.57600000000001,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 65.99600000000001,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 66.21600000000001,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 66.436,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 66.656,
+   "name": "keyboard",
+   "why": "crank",
+   "gain": -8
+  },
+  {
+   "t": 65.636,
+   "name": "camera_beep",
+   "why": "alarm",
+   "gain": 2
+  },
+  {
+   "t": 66.23599999999999,
+   "name": "camera_beep",
+   "why": "alarm",
+   "gain": 2
+  },
+  {
+   "t": 66.916,
+   "name": "whoosh",
+   "why": "to the cooling towers"
+  },
+  {
+   "t": 67.436,
+   "name": "thud",
+   "why": "NUCLEAR"
+  },
+  {
+   "t": 68.276,
+   "name": "stamp",
+   "why": "APPROVED"
+  },
+  {
+   "t": 70.116,
+   "name": "ding",
+   "why": "reactors",
+   "gain": -4
+  },
+  {
+   "t": 72.196,
+   "name": "whoosh_soft",
+   "why": "data screen"
+  },
+  {
+   "t": 73.316,
+   "name": "crunch",
+   "why": "chomp",
+   "gain": -4
+  },
+  {
+   "t": 74.036,
+   "name": "crunch",
+   "why": "chomp chomp",
+   "gain": -2
+  },
+  {
+   "t": 74.336,
+   "name": "boing",
+   "why": "hungry"
+  },
+  {
+   "t": 74.756,
+   "name": "whoosh",
+   "why": "over the town"
+  },
+  {
+   "t": 75.536,
+   "name": "ding",
+   "why": "don't worry",
+   "gain": -4
+  },
+  {
+   "t": 76.196,
+   "name": "pop",
+   "why": "parcels",
+   "gain": -4
+  },
+  {
+   "t": 77.876,
+   "name": "whoosh",
+   "why": "laptop"
+  },
+  {
+   "t": 78.996,
+   "name": "keyboard",
+   "why": "scrolling orders"
+  },
+  {
+   "t": 80.73599999999999,
+   "name": "ding",
+   "why": "1995",
+   "gain": -4
+  },
+  {
+   "t": 81.156,
+   "name": "whoosh",
+   "why": "living room"
+  },
+  {
+   "t": 82.276,
+   "name": "pop",
+   "why": "Prime Video"
+  },
+  {
+   "t": 81.506,
+   "name": "whoosh_soft",
+   "why": "Bezos pops up"
+  },
+  {
+   "t": 83.476,
+   "name": "whoosh",
+   "why": "bedroom"
+  },
+  {
+   "t": 85.156,
+   "name": "paper_flutter",
+   "why": "page"
+  },
+  {
+   "t": 86.136,
+   "name": "ding",
+   "why": "Kindle",
+   "gain": -4
+  },
+  {
+   "t": 86.916,
+   "name": "whoosh",
+   "why": "kitchen dance"
+  },
+  {
+   "t": 88.23599999999999,
+   "name": "pop",
+   "why": "Audible"
+  },
+  {
+   "t": 87.216,
+   "name": "boing",
+   "why": "dance",
+   "gain": -8
+  },
+  {
+   "t": 88.996,
+   "name": "whoosh",
+   "why": "grocery bag"
+  },
+  {
+   "t": 89.956,
+   "name": "paper_flutter",
+   "why": "bag rustles"
+  },
+  {
+   "t": 89.496,
+   "name": "crunch",
+   "why": "munch",
+   "gain": -6
+  },
+  {
+   "t": 90.33600000000001,
+   "name": "keyboard",
+   "why": "scribbling",
+   "gain": -6
+  },
+  {
+   "t": 90.916,
+   "name": "whoosh",
+   "why": "clinic"
+  },
+  {
+   "t": 91.01599999999999,
+   "name": "knock",
+   "why": "the doctor walks in",
+   "gain": -4
+  },
+  {
+   "t": 91.876,
+   "name": "ding",
+   "why": "One Medical",
+   "gain": -4
+  },
+  {
+   "t": 92.996,
+   "name": "whoosh_soft",
+   "why": "kitchen at midnight"
+  },
+  {
+   "t": 95.036,
+   "name": "ding",
+   "why": "Alexa chime"
+  },
+  {
+   "t": 95.136,
+   "name": "boing",
+   "why": "Bezos pops up"
+  },
+  {
+   "t": 95.716,
+   "name": "whoosh",
+   "why": "over the town"
+  },
+  {
+   "t": 96.476,
+   "name": "pop",
+   "why": "600 million"
+  },
+  {
+   "t": 98.356,
+   "name": "whoosh",
+   "why": "doorbell view"
+  },
+  {
+   "t": 98.676,
+   "name": "camera_beep",
+   "why": "motion detected"
+  },
+  {
+   "t": 100.33600000000001,
+   "name": "knock",
+   "why": "knock knock"
+  },
+  {
+   "t": 101.009,
+   "name": "whoosh",
+   "why": "punch in"
+  },
+  {
+   "t": 101.636,
+   "name": "boing",
+   "why": "not enough?"
+  },
+  {
+   "t": 102.369,
+   "name": "whoosh",
+   "why": "gamer room"
+  },
+  {
+   "t": 102.83600000000001,
+   "name": "pop",
+   "why": "Twitch"
+  },
+  {
+   "t": 104.369,
+   "name": "keyboard",
+   "why": "button mashing"
+  },
+  {
+   "t": 105.249,
+   "name": "whoosh",
+   "why": "cinema lobby"
+  },
+  {
+   "t": 106.929,
+   "name": "whoosh_soft",
+   "why": "Bond"
+  },
+  {
+   "t": 107.33600000000001,
+   "name": "ding",
+   "why": "Bond"
+  },
+  {
+   "t": 108.049,
+   "name": "whoosh",
+   "why": "warehouse floor"
+  },
+  {
+   "t": 109.569,
+   "name": "whoosh",
+   "why": "crane up"
+  },
+  {
+   "t": 110.369,
+   "name": "pop",
+   "why": "million robots"
+  },
+  {
+   "t": 112.449,
+   "name": "whoosh",
+   "why": "Zoox"
+  },
+  {
+   "t": 112.54899999999999,
+   "name": "engine_pass",
+   "why": "robotaxi",
+   "gain": -6
+  },
+  {
+   "t": 114.689,
+   "name": "boing",
+   "why": "no steering wheel"
+  },
+  {
+   "t": 115.889,
+   "name": "whoosh",
+   "why": "to orbit"
+  },
+  {
+   "t": 117.136,
+   "name": "whoosh_soft",
+   "why": "satellites"
+  },
+  {
+   "t": 118.289,
+   "name": "ding",
+   "why": "beam"
+  },
+  {
+   "t": 119.436,
+   "name": "whoosh_soft",
+   "why": "space"
+  },
+  {
+   "t": 120.209,
+   "name": "whoosh",
+   "why": "screens"
+  },
+  {
+   "t": 120.259,
+   "name": "pop",
+   "why": "GOOGLE"
+  },
+  {
+   "t": 121.729,
+   "name": "pop",
+   "why": "OPENAI"
+  },
+  {
+   "t": 123.489,
+   "name": "pop",
+   "why": "META"
+  },
+  {
+   "t": 125.249,
+   "name": "ding",
+   "why": "AMAZON lights up"
+  },
+  {
+   "t": 127.649,
+   "name": "whoosh",
+   "why": "the river"
+  },
+  {
+   "t": 129.889,
+   "name": "whoosh_soft",
+   "why": "biggest river"
+  },
+  {
+   "t": 131.169,
+   "name": "whoosh",
+   "why": "along the river"
+  },
+  {
+   "t": 131.369,
+   "name": "whoosh_soft",
+   "why": "surfing"
+  },
+  {
+   "t": 133.009,
+   "name": "paper_flutter",
+   "why": "parcels flow"
+  }
+ ],
+ "beds": [
+  {
+   "t0": 0,
+   "t1": 4.08,
+   "kind": "room"
+  },
+  {
+   "t0": 4.08,
+   "t1": 18,
+   "kind": "day"
+  },
+  {
+   "t0": 18,
+   "t1": 24.08,
+   "kind": "room"
+  },
+  {
+   "t0": 24.08,
+   "t1": 27.76,
+   "kind": "day"
+  },
+  {
+   "t0": 27.76,
+   "t1": 31.84,
+   "kind": "road"
+  },
+  {
+   "t0": 31.84,
+   "t1": 34.96,
+   "kind": "day"
+  },
+  {
+   "t0": 34.96,
+   "t1": 38.56,
+   "kind": "road"
+  },
+  {
+   "t0": 38.56,
+   "t1": 48.88,
+   "kind": "room"
+  },
+  {
+   "t0": 48.88,
+   "t1": 51.2,
+   "kind": "day"
+  },
+  {
+   "t0": 51.2,
+   "t1": 54.756,
+   "kind": "road"
+  },
+  {
+   "t0": 54.756,
+   "t1": 62.836,
+   "kind": "day"
+  },
+  {
+   "t0": 62.836,
+   "t1": 66.916,
+   "kind": "room"
+  },
+  {
+   "t0": 66.916,
+   "t1": 72.196,
+   "kind": "day"
+  },
+  {
+   "t0": 72.196,
+   "t1": 74.756,
+   "kind": "room"
+  },
+  {
+   "t0": 74.756,
+   "t1": 77.876,
+   "kind": "night"
+  },
+  {
+   "t0": 77.876,
+   "t1": 81.156,
+   "kind": "room"
+  },
+  {
+   "t0": 81.156,
+   "t1": 83.476,
+   "kind": "tv"
+  },
+  {
+   "t0": 83.476,
+   "t1": 95.716,
+   "kind": "room"
+  },
+  {
+   "t0": 95.716,
+   "t1": 101.009,
+   "kind": "night"
+  },
+  {
+   "t0": 101.009,
+   "t1": 108.049,
+   "kind": "room"
+  },
+  {
+   "t0": 108.049,
+   "t1": 115.889,
+   "kind": "road"
+  },
+  {
+   "t0": 115.889,
+   "t1": 120.209,
+   "kind": "none"
+  },
+  {
+   "t0": 120.209,
+   "t1": 127.649,
+   "kind": "room"
+  },
+  {
+   "t0": 127.649,
+   "t1": 134.369,
+   "kind": "day"
+  },
+  {
+   "t0": 134.369,
+   "t1": 136.739,
+   "kind": "room"
+  }
+ ],
+ "music": {
+  "stops": [
+   14.48,
+   63.536,
+   101.009,
+   125.249
+  ],
+  "tag": 134.369,
+  "acts": [
+   {
+    "t0": 0,
+    "t1": 74.756,
+    "mood": "day"
+   },
+   {
+    "t0": 74.756,
+    "t1": 101.009,
+    "mood": "night"
+   },
+   {
+    "t0": 101.009,
+    "t1": 102.369,
+    "mood": "day"
+   },
+   {
+    "t0": 102.369,
+    "t1": 108.049,
+    "mood": "night"
+   },
+   {
+    "t0": 108.049,
+    "t1": 115.889,
+    "mood": "day"
+   },
+   {
+    "t0": 115.889,
+    "t1": 127.649,
+    "mood": "night"
+   },
+   {
+    "t0": 127.649,
+    "t1": 136.739,
+    "mood": "day"
+   }
+  ]
+ },
+ "shots": [
+  {
+   "t0": 0,
+   "t1": 1.52,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 1.52,
+   "t1": 4.08,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 4.08,
+   "t1": 5.64,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 5.64,
+   "t1": 8,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 8,
+   "t1": 9.44,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 9.44,
+   "t1": 11.28,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 11.28,
+   "t1": 14.48,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 14.48,
+   "t1": 16,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 16,
+   "t1": 18,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 18,
+   "t1": 21.04,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 21.04,
+   "t1": 24.08,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 24.08,
+   "t1": 27.76,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 27.76,
+   "t1": 31.84,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 31.84,
+   "t1": 34.96,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 34.96,
+   "t1": 36.48,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 36.48,
+   "t1": 38.56,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 38.56,
+   "t1": 40,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 40,
+   "t1": 42.8,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 42.8,
+   "t1": 44.56,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 44.56,
+   "t1": 47.28,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 47.28,
+   "t1": 48.88,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 48.88,
+   "t1": 51.2,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 51.2,
+   "t1": 54.756,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 54.756,
+   "t1": 57.316,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 57.316,
+   "t1": 58.836,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 58.836,
+   "t1": 61.156,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 61.156,
+   "t1": 62.836,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 62.836,
+   "t1": 64.116,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 64.116,
+   "t1": 66.916,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 66.916,
+   "t1": 68.196,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 68.196,
+   "t1": 72.196,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 72.196,
+   "t1": 74.756,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 74.756,
+   "t1": 77.876,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 77.876,
+   "t1": 81.156,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 81.156,
+   "t1": 83.476,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 83.476,
+   "t1": 86.916,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 86.916,
+   "t1": 88.996,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 88.996,
+   "t1": 90.916,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 90.916,
+   "t1": 92.996,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 92.996,
+   "t1": 95.716,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 95.716,
+   "t1": 98.356,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 98.356,
+   "t1": 101.009,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 101.009,
+   "t1": 102.369,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 102.369,
+   "t1": 105.249,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 105.249,
+   "t1": 108.049,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 108.049,
+   "t1": 109.569,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 109.569,
+   "t1": 112.449,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 112.449,
+   "t1": 114.589,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 114.589,
+   "t1": 115.889,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 115.889,
+   "t1": 117.889,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 117.889,
+   "t1": 120.209,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 120.209,
+   "t1": 125.249,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 125.249,
+   "t1": 127.649,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 127.649,
+   "t1": 131.169,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 131.169,
+   "t1": 134.369,
+   "in": null,
+   "frames": 0
+  },
+  {
+   "t0": 134.369,
+   "t1": 136.739,
+   "in": null,
+   "frames": 0
+  }
+ ]
+}

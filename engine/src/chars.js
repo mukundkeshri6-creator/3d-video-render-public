@@ -80,9 +80,10 @@ export const PRE = {
   innocent: { eo: 0.95, lid: 0, sq: 0, pup: 1.1, px: 0, py: -0.6, ba: -0.25, by: 0.12, mw: 0.12, mc: 0.08, mo: 0, mt: 0, mg: 0, ms: 0, mr: 0, sw: 0 },
   stern: { eo: 0.55, lid: 0.45, sq: 0, pup: 0.85, px: 0, py: 0, ba: 0.5, by: -0.06, mw: 0.22, mc: -0.06, mo: 0, mt: 0, mg: 0, ms: 0, mr: 0, sw: 0 },
   worried: { eo: 0.85, lid: 0, sq: 0, pup: 0.8, px: 0, py: 0, ba: -0.4, by: 0.1, mw: 0.2, mc: -0.12, mo: 0, mt: 0, mg: 0, ms: 0, mr: 0, sw: 1 },
+  starry: { eo: 0.60, lid: 0.45, sq: 0, pup: 1.0, px: -0.2, py: 0.1, ba: 0.42, by: 0.0, mw: 0.52, mc: 0.34, mo: 0.30, mt: 1, mg: 0, ms: 0, mr: 0, sw: 0, star: 1 },   // star eyes (afterhour faces)
   talk: { eo: 0.65, lid: 0.3, sq: 0, pup: 1, px: 0, py: 0, ba: 0.1, by: 0, mw: 0.24, mc: 0.04, mo: 0.32, mt: 0, mg: 0, ms: 0, mr: 0, sw: 0 },
 };
-export function blend(a, b, u) { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], u); return o; }
+export function blend(a, b, u) { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = lerp(a[k] ?? 0, b[k] ?? 0, u); return o; }
 export function exprAt(keys, t, o = {}) { // keys: [[t, name], ...]; o.blink: false turns the automatic blinks off
   let i = 0; while (i < keys.length - 1 && keys[i + 1][0] <= t) i++;
   let e = i === 0 ? PRE[keys[0][1]] : blend(PRE[keys[i - 1][1]], PRE[keys[i][1]], ease(keys[i][0], keys[i][0] + 0.13, t));
@@ -304,6 +305,19 @@ export const ACC = {
     const s = o.ox >= 0 ? -1 : 1; c.fillStyle = col; c.beginPath(); c.ellipse(cx + s * R * 0.95, cy, R * 0.14, R * 0.22, 0, 0, 7); c.fill();
     if (o.front > 0) { const { fx, fy } = face(cx, cy, R, o); c.lineWidth = R * 0.035; c.beginPath(); c.moveTo(cx + s * R * 0.95, cy + R * 0.1); c.quadraticCurveTo(cx + s * R * 0.7, fy + R * 0.45, fx + s * R * 0.25, fy + R * 0.42); c.stroke(); c.beginPath(); c.arc(fx + s * R * 0.25, fy + R * 0.42, R * 0.05, 0, 7); c.fill(); }
   },
+  // a felt hat: gangster or detective. 'fedora:#colour'
+  fedora(c, cx, cy, R, o, col = '#3a3a44') {
+    const x = cx - o.ox * R * 0.3, y = cy - R * 0.55; c.fillStyle = col; inked(c, R);
+    c.beginPath(); c.moveTo(x - R * 0.82, y); c.bezierCurveTo(x - R * 0.82, y - R * 0.75, x - R * 0.5, y - R * 0.86, x - R * 0.12, y - R * 0.66); c.quadraticCurveTo(x, y - R * 0.6, x + R * 0.12, y - R * 0.66); c.bezierCurveTo(x + R * 0.5, y - R * 0.86, x + R * 0.82, y - R * 0.75, x + R * 0.82, y); c.closePath(); outlineFill(c);
+    c.fillStyle = shade(col, -0.45); c.beginPath(); c.roundRect(x - R * 0.83, y - R * 0.24, R * 1.66, R * 0.2, R * 0.04); outlineFill(c);
+    c.fillStyle = col; c.beginPath(); c.ellipse(x, y, R * 1.3, R * 0.17, 0, 0, 7); outlineFill(c);
+  },
+  // a burglar's eye mask with eye holes. 'mask:#colour'
+  mask(c, cx, cy, R, o, col = '#17171c') {
+    if (o.front < 0) return; const { fx, fy, sq } = face(cx, cy, R, o), ey = fy - R * 0.06; c.save(); headPath(c, cx, cy, R); c.clip(); c.fillStyle = col;
+    c.beginPath(); c.roundRect(cx - R * 1.05, ey - R * 0.24, R * 2.1, R * 0.48, R * 0.1); for (const s of [-1, 1]) c.ellipse(fx + s * R * 0.31 * sq, ey, R * 0.2 * sq, R * 0.17, 0, 0, Math.PI * 2); c.fill('evenodd');
+    c.lineWidth = R * 0.03; c.strokeStyle = INK; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(fx + s * R * 0.31 * sq, ey, R * 0.2 * sq, R * 0.17, 0, 0, 7); c.stroke(); } c.restore();
+  },
   mustache(c, cx, cy, R, o, col) {
     if (o.front < 0) return; const { fx, fy, sq } = face(cx, cy, R, o); c.fillStyle = col || o.hair; inked(c, R); c.lineWidth = R * 0.03;
     const m0 = fy + R * 0.16;   // just above the mouth
@@ -331,6 +345,49 @@ export const ACC_NAMES = [...Object.keys(ACC), 'neckbrace'];
 function accDrawer(list) {
   const items = list.map((a) => { const [k, col] = String(a).split(':'); return [ACC[k], col]; }).filter(([f]) => f);
   return items.length ? (c, S, R, cx, cy, front, o) => { for (const [f, col] of items) f(c, cx, cy, R, o, col); } : null;
+}
+
+// ------------------------------------------------------------------ hand shapes
+// An arm [elbow, hand, shape] draws ink fingers on the round hand. shape: 'dot' (the plain round hand), 'fist',
+// 'point', 'thumb' (thumbs up), 'open' (palm, four fingers + thumb), 'two', 'three', 'claw' (greedy grab), 'pinch'
+// (money rub), or { shape, dir: V3 (finger direction, parent space), spread: degrees, wag: degrees }.
+// Fingers fan in the plane facing the camera, so they always read as a 2D drawing.
+const FINGER_GEO = new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, 0.5, 0);
+const _Y = V3(0, 1, 0);
+const fan = (d, v, degs) => degs.map((a) => d.clone().applyAxisAngle(v, a * DEG_).normalize());
+const DEG_ = Math.PI / 180;
+function handShape(end, arm, camPos, g, R, lw) {
+  const F = end.userData.fingers; if (!F) return;
+  const spec = typeof arm[2] === 'object' && arm[2] ? arm[2] : { shape: arm[2] || 'dot' };
+  const hand = arm[1], d = hand.clone().sub(arm[0]).normalize();
+  const v = g.worldToLocal(camPos.clone()).sub(hand).normalize();
+  const dir = spec.dir ? spec.dir.clone().normalize() : d;
+  const wag = spec.wag || 0, sp = spec.spread ?? 1;
+  let list = [], ball = 1;   // [direction, length (R), radius (lw)]
+  switch (spec.shape) {
+    case 'fist': ball = 1.18; break;
+    case 'point': list = [[fan(dir, v, [wag])[0], 0.44, 0.78]]; ball = 1.05; break;
+    case 'thumb': list = [[(spec.dir ? dir : _Y).clone(), 0.34, 0.85]]; ball = 1.3; break;
+    case 'open': list = [...fan(dir, v, [-38 * sp, -13 * sp, 12 * sp, 36 * sp]).map((f) => [f, 0.3, 0.66]), [fan(dir, v, [78 * sp])[0], 0.22, 0.7]]; ball = 1.15; break;
+    case 'two': list = fan(dir, v, [-12 + wag, 12 + wag]).map((f) => [f, 0.38, 0.72]); ball = 1.1; break;
+    case 'three': list = fan(dir, v, [-22 + wag, 0 + wag, 22 + wag]).map((f) => [f, 0.36, 0.68]); ball = 1.12; break;
+    case 'claw': list = fan(dir, v, [-48, -18, 14, 44]).map((f) => [f, 0.2, 0.72]); ball = 1.2; break;
+    case 'pinch': list = fan(dir, v, [-8 + wag, 10 - wag]).map((f) => [f, 0.27, 0.72]); ball = 1.12; break;
+    case 'type': {   // typing: the hand hovers flat, four fingers arch down onto the keys and tap one by one (t = time, i = hand)
+      const fw = V3(d.x, 0, d.z).normalize(), tap = (k) => Math.max(0, Math.sin((spec.t || 0) * 24 + k * 2.4 + (spec.i || 0) * 1.3));
+      list = [-42, -14, 14, 42].map((a, k) => [fw.clone().applyAxisAngle(_Y, a * DEG_).add(V3(0, -0.75 + 0.75 * tap(k), 0)).normalize(), 0.2, 0.62]); ball = 1.1; break;
+    }
+    default: break;
+  }
+  end.scale.setScalar(ball);
+  const hr = R * 0.125 * ball;
+  F.forEach((f, k) => {
+    const on = k < list.length; f.cyl.visible = f.tip.visible = on; if (!on) return;
+    const [fd, L, rk] = list[k], len = R * L, r = lw * rk;
+    const base = hand.clone().addScaledVector(fd, hr * 0.7);
+    f.cyl.position.copy(base); f.cyl.quaternion.setFromUnitVectors(_Y, fd); f.cyl.scale.set(r, len, r);
+    f.tip.position.copy(base).addScaledVector(fd, len); f.tip.scale.setScalar(r);
+  });
 }
 
 // ------------------------------------------------------------------ ready-made poses
@@ -397,6 +454,80 @@ export function sitOn(ch, o = {}) {
 // The face circle fills HEAD_FRAC of the square head canvas; the rest is room for hair, hats and buns above the skull.
 // Anything drawn past the canvas edge is cut flat, so makeChar() checks the edges (g.clipped) and film.mjs check FAILs it.
 export const HEAD_FRAC = 0.6;
+// ------------------------------------------------------------------ Afterhour face style (opt-in: spec.faceStyle 'afterhour')
+// Thick flat bar brows that sit low over the eyes, a heavy flat lid bar with a small dot hanging under it (deadpan),
+// small solid dot eyes when open, a short mouth line with a one-sided smirk, smug raises ONE brow, a wide toothy meme grin.
+const AH_INK = '#3a3a3a', AH_GREY = '#7b7b7b', AH_BROW = '#757575';   // the reference: dark lid lines, mid-grey eyes and brows
+function ahEye(c, R, ex, ey, s, sq, e) {
+  const TAU = 6.2832, hw = R * 0.22 * sq, px = clamp(e.px || 0, -1, 1) * R * 0.045 * sq, py = (e.py || 0) * R * 0.02;
+  const lid = clamp(Math.max(e.lid, (e.bl || 0) > 0 ? 0.62 : 0)), shock = e.eo >= 0.9 && !(e.bl > 0);
+  c.lineCap = 'round';
+  const seg = (x0, y0, x1, y1, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+  const happy = (e.mc || 0) > 0.25 && (e.mo || 0) > 0.12 && !shock, star = (e.star || 0) > 0.5;
+  if (star) {               // star eyes: a fat yellow star with a dark outline and a white glint
+    const ro = R * 0.205, ri = ro * 0.47;
+    const hg = c.createRadialGradient(ex, ey, ro * 0.2, ex, ey, ro * 2.0); hg.addColorStop(0, 'rgba(255,236,120,0.95)'); hg.addColorStop(0.45, 'rgba(255,214,40,0.45)'); hg.addColorStop(1, 'rgba(255,200,0,0)');
+    c.fillStyle = hg; c.beginPath(); c.arc(ex, ey, ro * 2.0, 0, TAU); c.fill();
+    const spark = (x, y, r) => { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); };
+    spark(ex + s * ro * 1.25, ey - ro * 1.0, R * 0.07); spark(ex - s * ro * 1.1, ey + ro * 0.9, R * 0.04);
+    c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro; c.lineTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r); }
+    c.closePath(); c.fillStyle = '#ffd21f'; c.fill(); c.strokeStyle = AH_INK; c.lineWidth = R * 0.03; c.lineJoin = 'round'; c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - ro * 0.22, ey - ro * 0.22, R * 0.025, 0, TAU); c.fill();
+  } else if ((e.bl || 0) > 0.75 && e.sq <= 0.5) seg(ex - hw, ey + R * 0.03, ex + hw, ey + R * 0.03, R * 0.04, AH_INK);
+  else if (happy) {         // happy: closed upturned arcs (^ ^), never the half-lidded stare
+    c.strokeStyle = AH_INK; c.lineWidth = R * 0.045; c.beginPath(); c.arc(ex, ey + R * 0.05, hw * 0.62, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+  } else if (e.sq > 0.5) { c.strokeStyle = AH_INK; c.lineWidth = R * 0.045; c.beginPath(); c.moveTo(ex + s * hw * 0.6, ey - R * 0.07); c.lineTo(ex - s * hw * 0.5, ey); c.lineTo(ex + s * hw * 0.6, ey + R * 0.07); c.stroke(); }
+  else if (shock) {
+    const rr = R * 0.15; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex, ey, rr, 0, TAU); c.fill(); c.strokeStyle = AH_INK; c.lineWidth = R * 0.03; c.stroke();
+    c.fillStyle = AH_GREY; c.beginPath(); c.arc(ex + px, ey + py, R * 0.06 * (e.pup || 1), 0, TAU); c.fill();
+  } else if (lid > 0.28) {   // deadpan: a thin straight lid line with a big grey half-disc hanging under it
+    const lidY = ey - R * 0.02, rr = R * 0.14;
+    c.save(); c.beginPath(); c.rect(ex - hw * 1.4, lidY, hw * 2.8, R); c.clip();
+    c.fillStyle = AH_GREY; c.beginPath(); c.ellipse(ex + px, lidY, rr * 1.05, rr, 0, 0, TAU); c.fill(); c.restore();
+    seg(ex - hw, lidY, ex + hw, lidY, R * 0.042, AH_INK);
+  } else {                   // open: grey ovals
+    const ry = R * 0.1 * clamp(e.eo / 0.7, 0.5, 1.25); c.fillStyle = AH_GREY; c.beginPath(); c.ellipse(ex + px, ey + py, R * 0.075, ry, 0, 0, TAU); c.fill();
+  }
+  // brow: short thick rounded grey bar, a little arched, well above the eye; ba > 0 = annoyed (inner end low)
+  if (happy || star) e = { ...e, ba: -0.15, by: (e.by || 0) + 0.04 };
+  const skep = e.ba > 0.3 && e.mo < 0.06 && s > 0, up = (e.ms > 0.5 && s > 0 ? R * 0.06 : 0) + (skep ? R * 0.04 : 0);
+  const sl = clamp(e.ba, -0.6, 0.7) * R * 0.07 * (up ? 0.3 : (e.ba > 0.3 && e.mo < 0.06 ? 0.5 : 1)), arch = R * (skep ? 0.045 : 0.025);
+  const by = ey - R * 0.27 - (e.by || 0) * R * 0.7 - up - (shock ? R * 0.06 : 0);
+  const x0 = ex - s * R * 0.15, x1 = ex + s * R * 0.17;
+  c.strokeStyle = AH_BROW; c.lineWidth = R * 0.08; c.beginPath(); c.moveTo(x0, by + sl); c.quadraticCurveTo((x0 + x1) / 2, by - arch, x1, by - sl + R * 0.01); c.stroke();
+}
+function ahMouth(c, R, fx, ey, sq, e) {
+  const TAU0 = 6.2832;
+  if (e.mr > 0.5) return false;
+  const my = ey + R * 0.36, mw = Math.max(0.2, e.mw) * R * sq * 0.58, tilt = e.ms > 0.5 ? 0 : R * 0.03;
+  c.strokeStyle = '#5c5c5c'; c.lineCap = 'round';
+  if (e.mo < 0.06) {   // short line; ms lifts one corner (the smirk), mc < 0 turns it down
+    if (e.ms > 0.5 || e.mc > 0.05) {   // the reference's smile: an even, gentle U, both corners up the same
+      const w = mw * 1.55, dep = R * (0.04 + 0.1 * Math.max(0, e.mc) + 0.015 * e.ms);
+      c.lineWidth = R * 0.042; c.beginPath(); c.moveTo(fx - w, my - dep * 0.35); c.quadraticCurveTo(fx, my + dep * 1.3, fx + w, my - dep * 0.35); c.stroke(); return true;
+    }
+    c.lineWidth = R * 0.042; c.beginPath(); c.moveTo(fx - mw, my + e.ms * R * 0.015 - e.mc * R * 0.05 - tilt);
+    c.quadraticCurveTo(fx, my + e.mc * R * 0.3 + e.ms * R * 0.035, fx + mw, my - e.ms * R * 0.075 - e.mc * R * 0.05 + tilt); c.stroke(); return true;
+  }
+  if (e.mc > 0.15 && e.mg < 0.5) {   // happy open smile: a soft D, dark inside, small tongue, no teeth
+    const w = mw * 1.22, top = my - R * 0.06, bot = my + R * (0.26 + e.mo * 0.35);
+    const path = () => { c.beginPath(); c.moveTo(fx - w, top); c.quadraticCurveTo(fx, top + R * 0.05, fx + w, top); c.bezierCurveTo(fx + w * 0.98, bot + R * 0.02, fx - w * 0.98, bot + R * 0.02, fx - w, top); c.closePath(); };
+    path(); c.fillStyle = '#3a2323'; c.fill(); c.save(); path(); c.clip();
+    c.fillStyle = '#ffffff'; c.fillRect(fx - w - R * 0.05, top - R * 0.1, (w + R * 0.05) * 2, (bot - top) * 0.24 + R * 0.1);   // top teeth: one white strip
+    c.fillStyle = '#f2899a'; c.beginPath(); c.ellipse(fx, bot - R * 0.005, w * 0.5, (bot - top) * 0.34, 0, 0, TAU0); c.fill(); c.restore();
+    c.strokeStyle = '#2b2b2b'; c.lineWidth = R * 0.04; c.lineJoin = 'round'; path(); c.stroke(); return true;
+  }
+  if (!(e.mt > 0.5 && e.mg < 0.5 && e.mc > 0.15)) return false;
+  const w = mw * 1.35, top = my - R * 0.04, bot = my + R * (0.12 + e.mo * 0.35);
+  const path = () => { c.beginPath(); c.moveTo(fx - w, top - R * 0.03); c.quadraticCurveTo(fx, top + R * 0.03, fx + w, top - R * 0.03); c.quadraticCurveTo(fx + w * 0.75, bot, fx, bot); c.quadraticCurveTo(fx - w * 0.75, bot, fx - w, top - R * 0.03); c.closePath(); };
+  path(); c.fillStyle = MOUTH; c.fill(); c.save(); path(); c.clip();
+  const ty = top + (bot - top) * 0.5; c.fillStyle = '#fbf8f1'; c.fillRect(fx - w, top - R * 0.1, w * 2, ty - top + R * 0.1);
+  c.strokeStyle = INK; c.lineWidth = R * 0.016; c.beginPath(); c.moveTo(fx - w, ty); c.lineTo(fx + w, ty); c.stroke();
+  for (let x = fx - w + R * 0.07; x < fx + w - R * 0.02; x += R * 0.07) { c.beginPath(); c.moveTo(x, top - R * 0.1); c.lineTo(x, ty); c.stroke(); }
+  c.restore(); c.lineWidth = R * 0.042; path(); c.stroke(); return true;
+}
+
 function drawHead(c, S, o, e) {
   const cx = S / 2, cy = S / 2, R = S * HEAD_FRAC / 2, TAU = 6.2832;
   c.clearRect(0, 0, S, S); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -404,18 +535,25 @@ function drawHead(c, S, o, e) {
   const front = o.front, back = clamp((0.35 - front) / 1.1);
   const HS = HAIR[o.style] || HAIR.mess;
   // ear, behind the head on the side away from the face
-  if (Math.abs(o.ox) > 0.12 && front > -0.35) {
+  const AHS = o.faceStyle === 'afterhour';
+  if (!AHS && Math.abs(o.ox) > 0.12 && front > -0.35) {
     const s = o.ox > 0 ? -1 : 1, ex = cx + s * R * 0.96, ey = cy + R * 0.12;
     c.fillStyle = SKIN_SHADE; c.strokeStyle = INK; c.lineWidth = R * 0.05; c.beginPath(); c.ellipse(ex + s * R * 0.06, ey, R * 0.12, R * 0.16, 0, 0, TAU); c.fill(); c.stroke();
     c.lineWidth = R * 0.025; c.beginPath(); c.arc(ex - s * R * 0.01, ey, R * 0.07, s > 0 ? -1.2 : 1.9, s > 0 ? 1.2 : 4.3); c.stroke();
   }
   if (HS.behind) { c.fillStyle = o.hair; c.strokeStyle = INK; c.lineWidth = R * 0.045; HS.behind(c, cx, cy, R, o, back); }
   // head: soft painted shading, light from the upper left
-  const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.36, R * 0.15, cx + R * 0.05, cy + R * 0.05, R * 1.12);
-  g.addColorStop(0, '#fffdf8'); g.addColorStop(0.6, SKIN); g.addColorStop(1, SKIN_SHADE);
+  let g;
+  if (AHS) { g = c.createLinearGradient(0, cy - R, 0, cy + R); g.addColorStop(0, '#fbfbfa'); g.addColorStop(0.62, '#f3f3f1'); g.addColorStop(1, '#dcdcdc'); }   // flat white, a faint grey toward the chin
+  else { g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.36, R * 0.15, cx + R * 0.05, cy + R * 0.05, R * 1.12);
+  g.addColorStop(0, '#fffdf8'); g.addColorStop(0.6, SKIN); g.addColorStop(1, SKIN_SHADE); }
   c.fillStyle = g; headPath(c, cx, cy, R); c.fill();
   c.save(); headPath(c, cx, cy, R); c.clip();
-  if (HS.cap && !HS.mass) HS.cap(c, cx, cy, R, o, back);
+  if (HS.cap && !HS.mass && !AHS) HS.cap(c, cx, cy, R, o, back);
+  if (AHS && o.style === 'bald' && front > -0.3) {   // the reference's bald head: three thin hair strokes on the crown, no shine
+    c.strokeStyle = '#5a5a5a'; c.lineWidth = R * 0.022; c.lineCap = 'round'; const tx = cx + (o.ox || 0) * R * 0.3;
+    for (const [a0, a1, rr] of [[-2.55, -1.75, 0.9], [-2.35, -1.6, 0.8], [-2.2, -1.5, 0.7]]) { c.beginPath(); c.arc(tx + R * 0.2, cy + R * 0.05, R * rr, a0, a1); c.stroke(); }
+  }
   if (front > -0.2) {
     const vis = ease(-0.2, 0.05, front), sq = 0.62 + 0.38 * clamp(front);
     const fx = cx + o.ox * R * 0.52, fy = cy + R * 0.10 - o.oy * R * 0.45;
@@ -423,6 +561,7 @@ function drawHead(c, S, o, e) {
     const ey = fy - R * 0.08;
     for (const s of [-1, 1]) {
       const ex = fx + s * R * 0.275 * sq;
+      if (o.faceStyle === 'afterhour') { ahEye(c, R, fx + s * R * 0.3 * sq, ey + R * 0.15, s, sq, e); continue; }
       let browBase;
       if ((e.bl || 0) > 0.75 && e.sq <= 0.5) {   // blink: a soft closed lid (not the squeezed-shut face)
         c.strokeStyle = EYE; c.lineWidth = R * 0.045; const rx = R * 0.085 * sq;
@@ -468,6 +607,7 @@ function drawHead(c, S, o, e) {
     }
     if (o.glasses) { c.strokeStyle = INK; c.lineWidth = R * 0.035; c.beginPath(); c.moveTo(fx - R * 0.08 * sq, ey); c.lineTo(fx + R * 0.08 * sq, ey); c.stroke(); }
     // mouth
+    if (!(o.faceStyle === 'afterhour' && ahMouth(c, R, fx, ey + R * 0.1, sq, e))) {
     const my = ey + R * 0.4, mw = e.mw * R * sq * 0.6;
     c.strokeStyle = INK;
     if (e.mr > 0.5) {
@@ -490,19 +630,20 @@ function drawHead(c, S, o, e) {
       path(); c.fillStyle = MOUTH; c.fill();
       c.save(); path(); c.clip();
       if (e.mt > 0.5) { c.fillStyle = '#fbf8f1'; c.fillRect(fx - mw, my - R, mw * 2, R + (bot - my) * 0.36 + R * 0.01); }
-      c.fillStyle = TONGUE; c.beginPath(); c.ellipse(fx, bot - (bot - my) * 0.12, mw * 0.55, (bot - my) * 0.42, 0, 0, TAU); c.fill();
+      c.fillStyle = TONGUE; c.beginPath(); c.ellipse(fx, bot - (bot - my) * 0.12, Math.max(0.001, mw * 0.55), Math.max(0.001, Math.abs(bot - my) * 0.42), 0, 0, TAU); c.fill();
       c.restore();
       c.strokeStyle = INK; c.lineWidth = R * 0.04; path(); c.stroke();
       }
+    }
     }
     c.globalAlpha = 1;
   }
   c.restore();
   // brush outline, heavier on the shadow side
-  inkOutline(c, cx, cy, R);
+  if (AHS) { c.strokeStyle = '#26221f'; c.lineWidth = R * 0.034; headPath(c, cx, cy, R); c.stroke(); } else inkOutline(c, cx, cy, R);
   if (HS.mass) hairMass(c, cx, cy, R, o, back, HS.mass);
   if (e.sw > 0.5 && front > 0) { const dx = cx - R * 0.70, dy = cy - R * 0.52; c.fillStyle = '#62bdff'; c.strokeStyle = INK; c.lineWidth = R * 0.03; c.beginPath(); c.moveTo(dx, dy - R * 0.2); c.quadraticCurveTo(dx + R * 0.14, dy + R * 0.02, dx, dy + R * 0.1); c.quadraticCurveTo(dx - R * 0.14, dy + R * 0.02, dx, dy - R * 0.2); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.arc(dx - R * 0.03, dy - R * 0.02, R * 0.025, 0, 7); c.fill(); }
-  if (o.extra) o.extra(c, S, R, cx, cy, front, o); // hats, sunglasses: drawn on top
+  o.e = e; if (o.extra) o.extra(c, S, R, cx, cy, front, o); // hats, sunglasses: drawn on top
 }
 
 // ------------------------------------------------------------------ body materials and clothing
@@ -805,6 +946,10 @@ export function makeChar(o) {
     if (i >= 2) h.scale.set(1.7, 0.78, 1.1);   // shoes (hands: round ink dots, reference 0.08-0.15 head widths)
     g.add(h); ends.push(h);
     const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), inkMat); g.add(cap); h.userData.cap = cap;   // round start of the stroke
+    if (i < 2) h.userData.fingers = Array.from({ length: 5 }, () => {   // ink fingers for hand shapes (hidden unless used)
+      const cyl = new THREE.Mesh(FINGER_GEO, inkMat), tip = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), inkMat);
+      cyl.visible = tip.visible = false; g.add(cyl, tip); return { cyl, tip };
+    });
   }
   const lw = o.R * 0.08, up = V3(0, 1, 0), tmp = V3(), q = new THREE.Quaternion(), mtx = new THREE.Matrix4();
   g.R = o.R; g.headMesh = head; g.opts = o;
@@ -820,7 +965,8 @@ export function makeChar(o) {
   g.pose = (p, cam) => {
     const axis = tmp.copy(p.neck).sub(p.hip).normalize().clone();
     // torso frame: y along the spine, x toward where the character faces
-    let fwd = p.face.clone().addScaledVector(axis, -p.face.dot(axis)); if (fwd.lengthSq() < 1e-6) fwd = V3(1, 0, 0).addScaledVector(axis, -axis.x);
+    const bd = p.body || p.face;   // p.body: where the chest points, when the head looks somewhere else (perform.js)
+    let fwd = bd.clone().addScaledVector(axis, -bd.dot(axis)); if (fwd.lengthSq() < 1e-6) fwd = V3(1, 0, 0).addScaledVector(axis, -axis.x);
     fwd.normalize(); const side = fwd.clone().cross(axis).normalize();
     mtx.makeBasis(fwd, axis, side); torso.quaternion.setFromRotationMatrix(mtx);
     torso.position.copy(p.hip).lerp(p.neck, 0.5);
@@ -836,14 +982,14 @@ export function makeChar(o) {
         const bob = Math.sin(Math.PI * u) * (1 - 0.35 * u), sq = Math.sin(2 * Math.PI * u) * (1 - u);
         head.position.addScaledVector(axis, o.R * 0.22 * bob); head.scale.set(sc * (1 - 0.07 * sq), sc * (1 + 0.12 * sq), sc);
       } else head.scale.setScalar(sc); }
-    g.updateWorldMatrix(true, true); head.lookAt(camPos);
+    g.updateWorldMatrix(true, true); head.lookAt(camPos); if (p.headRoll) head.rotateZ(p.headRoll);   // head tilt (perform.js)
     const hq = head.getWorldQuaternion(q);
     const right = V3(1, 0, 0).applyQuaternion(hq), upv = V3(0, 1, 0).applyQuaternion(hq), view = toCam;
     const f = p.face.clone().applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())).normalize();
     // expr may be a preset name ('flat') or a preset object; a name used to draw a face with no eyes, brows or mouth
     const ex = typeof p.expr === 'string' ? (PRE[p.expr] || PRE.calm) : (p.expr || PRE.calm);
     const c2d = cv.getContext('2d');
-    drawHead(c2d, S, { ox: f.dot(right), oy: f.dot(upv), front: f.dot(view), hair: o.hair, hair2: o.hair2, style: o.style, glasses: o.glasses, extra, shape: HSHAPE }, ex);
+    drawHead(c2d, S, { ox: f.dot(right), oy: f.dot(upv), front: f.dot(view), hair: o.hair, hair2: o.hair2, style: o.style, glasses: o.glasses, faceStyle: o.faceStyle, extra, shape: HSHAPE }, ex);
     tex.needsUpdate = true;
     if ((g._edgeChecks = (g._edgeChecks || 0) + 1) <= 4) {   // hair and hats don't change with the expression: check the first few draws
       const edge = [c2d.getImageData(0, 0, S, 2), c2d.getImageData(0, S - 2, S, 2), c2d.getImageData(0, 0, 2, S), c2d.getImageData(S - 2, 0, 2, S)];
@@ -862,8 +1008,13 @@ export function makeChar(o) {
       const s0 = tcen.clone().addScaledVector(axis, yl).addScaledVector(latC, sgn * rr * f).addScaledVector(nC, rr * Math.sqrt(1 - f * f) + o.R * 0.015);
       ends[i].userData.cap.position.copy(s0); ends[i].userData.cap.scale.setScalar(lw);
       limbs[i].geometry.dispose();
-      limbs[i].geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(s0, tgt[i][0], tgt[i][1]), 16, lw, 6, false);
+      // an arm given as [elbow, hand, shape] bends at a real elbow (the stroke passes through it); [ctrl, hand] is the
+      // old soft curve
+      const elbowArm = i < 2 && tgt[i].length >= 3;
+      const curve = elbowArm ? new THREE.CatmullRomCurve3([s0, tgt[i][0], tgt[i][1]], false, 'catmullrom', 0.12) : new THREE.QuadraticBezierCurve3(s0, tgt[i][0], tgt[i][1]);
+      limbs[i].geometry = new THREE.TubeGeometry(curve, elbowArm ? 24 : 16, lw, 6, false);
       ends[i].position.copy(tgt[i][1]);
+      if (i < 2) handShape(ends[i], tgt[i], camPos, g, o.R, lw);
       if (i >= 2) { const fw = V3(fwd.x, 0, fwd.z); if (fw.lengthSq() < 1e-6) fw.set(1, 0, 0); fw.normalize(); ends[i].position.addScaledVector(fw, o.R * 0.07); ends[i].position.y += o.R * 0.03; ends[i].rotation.set(0, Math.atan2(-fw.z, fw.x), 0); }
     }
   };

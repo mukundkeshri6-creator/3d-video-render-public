@@ -1,0 +1,28 @@
+{
+  "title": "TITLE",
+  "wps": 2.8,
+  "shots": [
+    {
+      "id": 1,
+      "sentences": [1, 1],
+      "narration": "the exact words of the line",
+      "idea": "what the viewer must understand",
+      "metaphor": "the picture that proves it, something happening",
+      "action": { "who": "hero", "verb": "pulls", "object": "a lever" },
+      "purpose": "power",
+      "camera": { "preset": "heroLow", "move": "push-in 8%/s", "why": "why this angle serves the idea" },
+      "location": "location name from the visual bible",
+      "layers": { "fg": "framing object", "mid": "the action", "bg": "what is behind it" },
+      "motion": ["first moving thing", "second moving thing"],
+      "characters": ["hero"],
+      "expr": "smug",
+      "gestures": ["claw", "rest"],
+      "props": ["lever"],
+      "text": { "words": [], "main": false },
+      "lighting": "mood and the light sources in frame",
+      "beats": [],
+      "transition": "cut",
+      "payoff": "what lands at the end of the shot, on which word"
+    }
+  ]
+}

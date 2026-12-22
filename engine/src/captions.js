@@ -1,14 +1,14 @@
-// Captions: one card at a time, instant on/off, centred at 1372 px (71% of 1920), Poppins 800 76 px,
+// Captions: one card at a time, instant on/off, centred at 1368 px (71% of 1920), Poppins 800 65 px (was 76; the user found it too big),
 // white with a black outline and a soft shadow. caps: [[t, 'text'], ...] sorted by time.
 export function drawCaption(ctx, caps, t) {
   if (!caps.length) return;
   let s = caps[0][1]; for (const [ct, w] of caps) if (t >= ct) s = w;
   if (!s) return;
   const W = ctx.canvas.width;
-  ctx.save(); ctx.font = '800 76px Cap'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
-  ctx.strokeStyle = '#000'; ctx.lineWidth = 13; ctx.strokeText(s, W / 2, 1372);
-  ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.fillText(s, W / 2, 1372); ctx.restore();
+  ctx.save(); ctx.font = '800 65px Cap'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 11; ctx.strokeText(s, W / 2, 1368);
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.fillText(s, W / 2, 1368); ctx.restore();
 }
 
 // Sentence start times from word timings: S[0] is sentence 1. Use them for shot starts so a new take retimes the edit.
@@ -43,4 +43,12 @@ export function captionsFromWords(words, minDur = 0.22) {
   }
   for (let k = out.length - 1; k > 0; k--) if (out[k][0] - out[k - 1][0] < minDur) { out[k - 1][1] += ' ' + out[k][1]; out.splice(k, 1); }
   return out;
+}
+
+// lineStarts(words, script): start time of each script.json line (+ one entry: end of the voice + 0.6 s).
+// Use it when shots follow the script's lines: sentenceStarts splits on punctuation, so a line holding two sentences
+// ("It's 2008. Banks are collapsing.") shifts every later index (found on the Satoshi video, Dec 2026).
+export function lineStarts(words, script, tail = 0.6) {
+  let k = 0; const a = script.map((x) => { const s = words[Math.min(k, words.length - 1)].s; k += String(x.text ?? x).trim().split(/\s+/).length; return s; });
+  a.push(words[words.length - 1].e + tail); return a;
 }

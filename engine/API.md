@@ -20,9 +20,9 @@ Read this instead of the engine source. A video is a folder with `index.html` (c
   time jumps). `slow: true` allows up to 18 frames, only for the reveal or the final calm act. A hard cut needs no `in`.
 - Motion blur never crosses a cut: every sub-frame is clamped into the time range of the shot it draws (that range is
   widened by half a dissolve on a side that dissolves), so the frames next to a hard cut are never a mix of both shots.
-- `type`: the setup, one of `interior pov tracking house twoshot talker device wide`. It sets the head-width range
+- `type`: the setup, one of `interior pov tracking house twoshot talker device wide insert ots scale` (camera.js presets set it: `plan.type`). It sets the head-width range
   (head width / frame width) the check wants for the shot's **hero** head: talker 0.35-0.65, device (a face filling a
-  camera view) 0.5-0.8, twoshot 0.15-0.35, interior 0.2-0.4, house 0.08-0.15, wide 0.06-0.12; tracking and pov have
+  camera view) 0.5-0.8, twoshot 0.15-0.35, interior 0.2-0.4, house 0.08-0.15, wide 0.06-0.12, ots 0.1-0.45, scale 0.012-0.1; tracking, pov and insert have
   none. Give every shot a type.
 - `grade`: CSS filter for the shot (use `stage.grade`).
 - `marks`: `{name: {get: () => Vector3 world, R?, size?, when?: [t0, t1], y?: [a, b], w?: [a, b], caption?: false, hero?: true}}` for
@@ -65,8 +65,16 @@ pipeline step can stop on it. `--verbose` also prints one info line per shot (ca
   than half of the time its mark is active is a FAIL;
 - **dissolve length** (`dissolve-length`): a dissolve outside 5-12 frames (5-18 with `in.slow: true`) is a FAIL;
   bursts and wipes are not checked;
+- **empty frame** (`empty-frame`, per shot, at its middle; characters not counted): a 9x16 ray grid over the world. Sky plus
+  the single biggest surface over 85% of the picture, or fewer than 3 separate things, is a FAIL (over 70% or fewer than
+  6 a WARN, unless it shows 12+ things; a `scale` shot only warns). Props, instances and prop-sized groups count as one thing each. `device`, `pov`
+  and `insert` shots are skipped, and so is any shot with `flat: 'reason'` (use it when the one surface is itself the
+  detail). `--verbose` prints the numbers per shot; `film.mjs eval <p> "window.__richness(i)"` for one shot;
+- **flat depth** (WARN, wide / interior / twoshot / tracking / scale / ots / house shots): fewer than two of the
+  foreground (< 0.6x the subject's distance), middle and background bands get 3% of the rays: add `env.js foreground()`
+  or something behind the subject;
 - **voice pace** (`voice-pace`, once, from `audio/vo.words.json`): words / speech span (first word start to last word
-  end) outside 3.5-4.1 words/s is a FAIL (reference 3.8).
+  end) outside 3.5-4.1 words/s is a FAIL (reference 3.8). A video can set its own range in `shot_plan.json` `\"pace\": [lo, hi]` (the Satoshi explainer used [2.6, 3.2] for a calmer narrator).
 `node film.mjs eval <project> "<js>"` runs an expression in the page (`window.__shots`, `import('/_engine/src/...')`)
 to debug a check result.
 - `samples(t)`: motion-blur sub-frames for renders (1 still, 3 moving, 5 fast moves). `overlay(ctx, t)` draws 2D on
@@ -270,7 +278,8 @@ Shut eyes (`sq`) are heavy curved lids with a crease, not `> <`. Gritted teeth (
   moving the camera after gives a blank or back-of-head face (the previous shot's camera). If an update must place
   things, then the camera, then pose, run it twice: `update: (t) => { f(t); f(t); }`.
 - **Ready poses** (use these instead of writing joint points): `stand(ch, { x, z, arms, target, lean, walk, face, expr })`
-  with `arms` = `down hips wave up point neck phone cross shrug` or `[left, right]`; `walk` = phase in radians;
+  with `arms` = `down hips wave up point neck phone cross shrug` or `[left, right]` (for real acting, override
+  `p.arms` with `gestureArms()` from gestures.js: elbows, finger shapes, wind-up); `walk` = phase in radians;
   `sit(ch, car.I, car.wheelRig, { side: -1 driver | 1 passenger, lean, grip, arms, face, expr })`,
   `sitOn(ch, { x, z, seat, arms, lean, face, expr })` for chairs, sofas and beds (`seat` = `item.seat` or 0.35).
   Characters face +x of their parent; `ch.rotation.y = -Math.PI / 2` turns them to face the camera at +z.
@@ -285,6 +294,90 @@ Shut eyes (`sq`) are heavy curved lids with a crease, not `> <`. Gritted teeth (
 - `talkAt(expr, words, t, { rate })`: anime lip-sync for the spoken lines. While a word is spoken the mouth snaps (no
   easing) between shapes about 4 times a second (`rate`, one per syllable; 7 read as chattering), picked from the word's vowels (A wide open, E teeth, O round), shut briefly
   between flaps. Eyes and brows stay from `expr`. Pass only that line's words.
+
+## gestures.js: acting hands (added on "How Amazon Will Win the AI Race", Dec 2026)
+The old arms were one soft curve ending in a round dot, so characters could only raise their arms. Use this for every
+talking or reacting shot: a character should never hold one pose for a whole line.
+- **Elbow arms.** An arm given as `[elbow, hand, shape]` (3 entries) bends at a real elbow: the ink stroke passes
+  through the elbow point. A 2-entry `[ctrl, hand]` arm is the old soft curve (old videos render unchanged).
+- **Hand shapes** (`shape`, ink fingers fanned in the plane facing the camera, so they read as 2D):
+  `dot` (plain round hand) `fist` `point` `thumb` (thumbs up) `open` (palm, 4 fingers + thumb) `two` `three` `claw`
+  (greedy grab) `pinch` (money rub), or `{ shape, dir: V3 (finger direction), spread, wag (deg) }`.
+- **Gestures** (`GEST`): `rest hips point pointUp thumbsUp fistPump palmUp shrug stop count1 count2 count3 wag chin
+  temple headGrab rub money present`.
+- `p.arms = gestureArms(ch, p, keys, t)` after `stand()` / `sitOn()`, before `ch.pose(p, cam)`.
+  `keys` = `[[time, leftName, rightName], ...]` (or `[time, name]` for both arms). Take times from word times (`WT`),
+  a few frames before the stressed word. A name ending in `!` is snappier (a beat on a stressed word).
+- **Timing is built in**: every change has a small wind-up the other way, an overshoot and a settle (0.38 s, `o.dur`);
+  the elbow leads and the hand follows a few frames behind; the shape switches mid-move; held gestures sway and some
+  keep moving (`wag` waggles, `rub` rubs, `money` rubs the fingers, `fistPump` pumps).
+- **Readability rules (learned from the preview):** gestures open SIDEWAYS in the picture plane; an arm reaching toward
+  the lens gets lost in front of the body. Sideways reach is compressed automatically so a hand never leaves a vertical
+  frame. A hand can't cover a face (faces stamp the stencil), so face-touch gestures sit beside or under the head
+  (`temple`, `chin`, `headGrab`), never on it. Frame a gesture shot wide enough to show both hands.
+- Preview sheet: `gestures_preview.js` + `gestures.html` in `examples/amazon_ai_race/` (one gesture per second;
+  `gestures_preview.jpg` there is the approved sheet);
+  `node film.mjs sheet . out.jpg 0.9 1.9 ... --page gestures.html --w 300 --cols 6`.
+
+## crown.js
+`makeCrown(scene)` → `{ group, hide(), wear(ch, cam, t, { size, lift, tilt }) }`: a polished gold crown (alternating
+pearl-tipped points, a big ruby at the front, coloured jewels, red velvet cap, orb + cross, ink outline, warm glow,
+twinkling star sparkles). Call `crown.wear(ch, cam, t)` every frame AFTER `ch.pose()`; `crown.hide()` in shots without it.
+
+## camera.js: angles with a purpose (Dec 2026)
+Pick the angle from the line's meaning (`story/direction.md`). `PURPOSE` maps meanings to presets:
+power `heroLow`, losing `highSmall`, secret `ots`, thing `insert`, scale `scale`, reveal `reveal`, explain `medium`,
+punch `talker`, tension `dutch`, journey `follow`, compare `orbit`.
+- `shotCam(preset, { at, face, target?, R?, side?, dur, dist?, height?, fov?, roll?, size?, far?, deg? })` → `{ type, pose(u) }`.
+  `at` = the subject's head (`actor.head()` gives it before posing), `face` = the side the camera goes on (the way the
+  subject faces), `dur` = shot length (sets the push so the camera always moves ~8 %/s). `ots`: `at` = the watcher's head,
+  `target` = what they watch. `insert`: `target` = the object, `size` = its width in m. `scale`: `target` = the big thing.
+  `follow`: rebuild the plan every frame from the walker's current point (see `template/explainer_demo.js`).
+- `playCam(stage, t, t0, t1, plan, { kick, kickAt })` aims the camera, moves the sky and the shadow box; call it before
+  posing. Give the shot `type: plan.type`.
+- Also: `aimCam(cam, p, l, roll, fov, kick)`, `kickAt(t, t0, amp)` (7-frame impact kick), `camMove(...)` (the Amazon
+  video's free move), `moveU(t, t0, t1)` (progress that moves from frame 1).
+Checked on the demo: talker, heroLow, medium, insert, ots, highSmall, scale and follow all pass `slow-camera` and face size.
+
+## env.js: rich, layered, living locations (Dec 2026)
+- **Prop packs** `PACKS` (kinds `office datacenter street home lab stage warehouse`): `dressRoom(scene, kind, { w, d, x, z,
+  seed, density })` dresses the back and side walls of an `addRoom` (same w/d/x/z; use `kind: 'empty'` for the room) and
+  keeps the middle free for the action; `dressArea(scene, kind, { x0, x1, z0, z1, n, seed, avoid(x, z), yaw, spread })`
+  scatters floor items without overlaps; `dressWall(scene, kind, { x0, x1, z, y: [lo, hi], n, rotY })` hangs wall items.
+  `words` overrides the poster and screen texts. Items are lacquered in one pass (not on `street`).
+- **New props** `EXTRA_PROPS`: `serverRack` (blinking LEDs) `coolingUnit crates pallet rackShelf waterCooler whiteboard({ title,
+  draw }) clock poster({ text, bg, fg }) bench hydrant planter floorLamp labBench speakerStack spotRig micStand monitorDesk`.
+  `makeItem(name)` builds any pack item by name (props.js names too).
+- **Depth:** `foreground(scene, item | name, { side, dist: 2.3, drop, scale, plan })` → `{ obj, setFor(plan) }` puts a
+  framing object near one frame edge, `dist` m in front of the lens at the start of the shot (parallax on every push).
+- **Ambient life** (all instanced, pure functions of t; combine with `ambience(a, b, ...)` and call `.update(t, cam)` every
+  frame after the camera): `extras(scene, { paths: [[x0, z0, x1, z1]], n })` far-away walkers (capsule body, white head,
+  ink legs: keep them 8 m+ away, behind the action, where blur and haze sit; closer people are real `makeChar`s),
+  `flags(scene, [{ pos, h, color | draw }])`, `steam(scene, [{ pos, rate, size, rise, life }])`, `drift(scene, { kind:
+  'leaves' | 'paper' | 'confetti' | 'dust' | 'snow', area })`, `birds(scene, { center, radius })`, `await traffic(scene,
+  { lanes: [{ z, dir, speed }] })`, `blinkers(root)` (every server rack's LEDs), `flicker(materials)`, `liveScreen(screen,
+  draw(g, W, H, t), fps)` and `clocks(list)`.
+- Shared materials: `mat(color, rough)` and `glow(color, k)` are cached (never a new material per call); `txt(g, W, H, s, y,
+  size, col)` draws big centred lettering.
+
+## acting.js: characters that act (Dec 2026)
+`actor(stage, spec)` → `A` (promoted from the Amazon video and extended):
+- `A.stand(pos, look, cam, { t, talk, exprKeys | expr, gest, gt, arms, armsP, lookAt, faceW, lean, walk, target, tilt, still })`,
+  `A.sit(pos, look, seat, cam, {...})`. With `t`: breathing and a slow weight sway, blinks and expression pops
+  (`exprKeys` → `exprAt`), lip-sync while `talk` words are spoken (`talkAt`), gestures (`gest` keys → `gestureArms`).
+  `lookAt: V3` turns the face to a world point (another character, a prop). `still: true` freezes the life (a stare).
+- `A.head()` head position before posing (aim `shotCam` with it), `A.mark()` the hero mark, `A.place`, `A.hide`.
+- `A.walkAlong(path, t, t0, speed)` → `{ pos, look, walk }`: the walk phase comes from the distance travelled (one stride
+  cycle = 0.48 R/0.2 m), so planted feet don't slide. Pass `walk` to `stand`.
+- `A.hold(obj, p, hand = 1, { offset, turn })` keeps a world prop in the hand after posing; `A.throwTo(obj, from, to, t, t0, dur, { arc, spin })`.
+- `lineWords(WORDS, t0, t1)` one actor's words; `autoGest(words, { seed, palette, every })` a varied gesture track on the
+  stressed words (no arms-up moves: key those by hand, at most twice a video).
+
+## sets/explainer.js and sets/race.js (promoted from the Amazon video)
+`dataStream(scene, n, colour).update(t, [{ from, to, t0, h, n, size, rate }])` glowing bits along arcs (connections, money,
+data); `brickWall(w, h, { title, sub })` a wall to hit (a limit, a ban; `title: null` = plain); `crankGen()` hand-crank
+generator (`.wheel`). `raceTrack(scene, { x0, x1, boards: [[text, bg, fg]], banner })` track, grandstand, sponsor boards,
+gantry; `goKart({ color, text, fg, bg, stripes })`; `shoppingCart({ flag })`; `LANES`.
 
 ## materials.js
 `M` (glass, dark, trim, tyre, rim, chrome, seat, liner, mat, black), `paint(c)`, `flat(c)`,
@@ -365,6 +458,18 @@ Then: `node film.mjs cues <project>` (writes `audio/cues.json`) and `python engi
 gain only; events 6 dB under their natural level; music about 9.5 LU under the voice and ducked 5 dB more under words;
 the voice should sit a median 8-12 LU above everything else. Mux `audio/mix.wav` without `loudnorm` (it is levelled).
 
+### Real sounds (use these by default: the user finds the synthesized ones weak)
+`<project>/audio/real/sounds.json` + sound files beside it (`engine/audio/real.py`); mix.py picks it up by itself, and any
+cue not listed stays synthesized. Start by copying `examples/satoshi/audio/real/` (31 Pixabay sounds: 4 music moods,
+4 ambiences, 23 effects) and edit the times.
+- `events: { cueName: {file, from?, dur?, speed?, gain?} }` (dead air before the hit is cut); `beds: { kind: {...} }`,
+  `beds_at: [{t, file, from, gain}]` for the bed starting at t.
+- `swap: [{t, name, use}]` changes one cue to another event (use: null drops it); `add: [{t, name, gain, why}]` adds cues.
+- `music: [{t0, t1, file, from, fin, fout, gain}]` one part per mood (levelled, ducked; gap before each "But");
+  `music_gain: 3` sits right for recorded tracks.
+- Keep file names short (Windows path limit). On Pixabay a shield icon means Content ID: avoid that track.
+  Downloading with Chrome: one page, click, let the call END, wait ~18 s, then the next page.
+
 ## Camera and readability rules (measured on 20 reference shorts; the check enforces the first two)
 - Big reframes are cuts. Everything else glides: ease in and out over 18-40 frames, peak about 22 px/frame at 1080.
 - Every hold creeps: a push-in of 0.2-0.35 % a frame (zoom 6-10 %/s; slower pushes WARN, under about 0.16 % a frame
@@ -382,3 +487,55 @@ planned), per-shot colour statistics and 2 s contact sheets. Fix what it reports
 ## Not built yet (write them in the video folder first; move them into the engine once they work)
 Backyard pool. Rain streaks on glass, the wiper wipe and the dashcam HUD (REC, timestamp, speed, rewind) exist as 2D
 overlays in `cars_watching_the_road/video.js` (`drawStreaks`, `drawDrops`, `drawWipe`, `drawHUD`): copy them from there.
+
+## perform.js: actions on a timeline (USE THIS for every character shot, Dec 2026)
+One `actor().stand()` pose per shot left characters idle 64 % of their screen time on the first Satoshi render; the user
+called it basic and robotic. `performer()` gives a character a list of timed ACTIONS instead:
+`walk(t, [pts], { to })`, `turn`, `look` (head only; leads the body), `reach(t, hand, point | (t) => point)`, `both`, `free` /
+`freeBoth`, `gest`, `expr`, `lean`, `sit` / `rise`, `act(t, 'hop' | 'recoil' | 'stagger' | 'laugh' | 'nod' | 'shake' | 'slump' |
+'heave' | 'shiver' | 'tilt')`. `prop(obj)` gives an object a life: `at`, `hand(t, who, i | 'both')`, `to`, `drop` (gravity, bounce).
+`camTrack(type, keys)` in camera.js is a directed multi-key camera. Worked example: `examples/satoshi/test_pizza.js`.
+- One line of narration = 2-4 beats, cut on the words. Put the hand at the object BEFORE `prop.hand(t)`: reach at t - 0.3.
+- Never reach for or look at a prop hanging from the same hand (circular): `(t) => box.posAt(Math.min(t, tGrab - 0.01))`.
+- Counters people deal across must be hip-high (0.7 m): shoulders are at 1 m, a metre-high counter blocks every action.
+- Vertical frame: side-on two-shots do not fit. Stage in depth, over the shoulder, the near head at the frame edge.
+- InstancedMesh props that start hidden off-stage need `frustumCulled = false`, or they never draw.
+- QA: `node film.mjs eval <project> "import('/_engine/src/actcheck.js').then(m=>m.actcheck())"` prints idle time per shot: aim
+  under 25 %, no unplanned still over 0.6 s. Then look at a frame sheet: the score cannot see a blocked face or missing prop.
+
+## Pitfalls found on the Satoshi video (Dec 2026)
+- `group.add(mesh).rotation.x = ...` rotates the GROUP (`add` returns the parent). Set the mesh's rotation, then add it.
+- Read `obj.localToWorld(...)` only after `obj.updateMatrixWorld(true)`: at build time anchors otherwise land at the origin.
+- A floating transparent text panel gets an ink box: set `material.depthWrite = false` (and `userData.noInk = true`).
+- Mirrors: faces are 2D stamps, so cut a hole in the wall and put a second actor at the mirrored spot behind it.
+- A solid facade box hides anyone "in" a window: put them on a small balcony in front of the wall.
+- Prop text that matters in one shot only: toggle `userData.text.key` per shot, or delete it on the copies.
+
+## Voice timing notes (Satoshi video, Dec 2026)
+- `lineStarts(WORDS, SCRIPT)` (captions.js): start time per script.json line. `sentenceStarts` splits on punctuation, so a
+  line holding two sentences shifts every later index.
+- `shot_plan.json` may set `"pace": [lo, hi]` in words a second; `film.mjs check` uses it instead of 3.5-4.1.
+
+### perform.js: how a whole video is directed with it (Satoshi rebuild, `examples/satoshi/`)
+
+- `common.js` is the reusable base: `perf(stage, cast key, t0, pos, face, { n })` (a fresh timeline per shot on one cached character
+  per stage; `n` = a twin), `shot(stage, t0, t1, plan, [performers], fn, opts)` (stage reset, hide cast, camera, performers, props, air),
+  `cam(type, [t, p, l, fov, roll], ...)`, `fx(t, sound)`. A stage sets `__reset` (props to rest) and `__amb` (ambience). One file per act.
+- Split a line into 2-3 shots at the spoken words (`W('word', S[i])`). Result: idle time 64 % -> 12 %, 31 -> ~57 shots.
+- `sit(t, h, dur)` with a low h (0.14-0.2) is a squat or a fall to the knees; `rise(t, dur)`.
+- Never use `who.yawAt()`, `handAt()` or `posAt()` inside that same performer's reach/look function: it recurses. `headAt()` is safe.
+- A dark hand on a dark hood is invisible: put a salute or wave outside the head's outline (0.3 m or more to the side).
+- `drawHead` passes the expression to a custom face as `o.e` (eo eyes open, bl blink, px/py gaze, mc mouth curve, ms, ba brows, pop).
+- `makeCrown()` carries a light that burns out near the lens when scaled down: set its lights to 0.
+- A held page or slice must sit at chin height, not over the face. Look at every shot's first and last frame in a sheet.
+- A room is open at the front (z = 0): a camera that looks sideways past it films the outside.
+
+
+## Typing at a computer
+Use `.reach(t, i, keysAt(i), { shape: "type" })` (perform.js): flat hands, four fingers tapping, elbows above the desk. Facing +z, hand 1 is at the -x side (or the arms cross). Never leave the plain `laptop()` as it is (blank blue screen, no keys): add a key panel and a code screen like `drawCode` in `examples/satoshi/act1.js`.
+
+## Costumes and story props that read at a glance (Satoshi v6)
+- Head accessories `acc: ['fedora:#23242e']` (gangster / detective hat) and `'mask'` (burglar eye mask with eye holes). Crooks = mask + beanie + `outfit:'stripes'`, or suit + sunglasses + fedora; a plain tracksuit does not read as a criminal.
+- `examples/satoshi/world.js`: `paperPlane` (real folded dart: raised wings, V body, printed top, plain underside; view it from behind-above and let it bob, never locked to the camera), `goldBlock` (glowing BLOCK 0), `chainBlocks` (blockchain cubes along a curve), `lootBag`.
+- `examples/satoshi/act3.js`: cash towers (instanced bundles that fall and stack round a character, plus raining notes) and the PUBLIC LEDGER screen. `act2.js`: code cubes that fly out of screens and assemble into a block.
+- Metal materials (metalness > 0.5) go brown/black in night scenes: use metalness 0.2 plus some emissive.
